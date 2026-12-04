@@ -8,6 +8,7 @@ Run each epic from a short spec. A person approves the specs up front; the build
 - Test command (full epic gate): `<test command>`
 - Targeted test command (per task): `<targeted test command>`
 - Acceptance tests: `tests/acceptance/`
+- Reviewer (optional): fresh subagent by default, or an external CLI command for cross-model review
 
 ## The Six Principles
 
@@ -80,7 +81,7 @@ Each task closes only immediately after its PR squash-merges into `epic/<e>`. Ea
    - Record non-obvious choices in `DECISIONS/<number>-<name>.md` inside the relevant task PR.
 5. **Adversarial review & gate:** When all sub-issues of `#<e>` are closed, sync `epic/<e>` with `origin/main`, push, and open one PR: `epic/<e> → main` (`Closes #<e>`).
    - CI runs the full `gate` (`<test command>`) on PRs targeting `main`. (If the project has no CI, the reviewer runs `<test command>` locally on `epic/<e>`.)
-   - Spawn a fresh **Adversarial Reviewer** with only the spec, the epic PR diff, and repo access. It must:
+   - Run a fresh **Adversarial Reviewer** (spawn a fresh subagent, or invoke the configured external reviewer CLI for cross-model review) with only the spec, the epic PR diff, and repo access. It must:
      - Verify every acceptance criterion has a real, non-trivial test (not mocked away or hardcoded).
      - Check every non-goal and hunt for cross-task seams, regressions, and edge cases.
      - Post `Verdict: pass` or `Verdict: fail — <reasons>` on the epic PR.

@@ -148,6 +148,8 @@ Per-task orchestration and per-task reviews add cold-start latency and mostly in
 - **Builder** (main session): derives sub-issues, works ready tasks on `task/<t>` branches off `epic/<e>`, writes acceptance tests, runs fast targeted tests, and merges task PRs into `epic/<e>`.
 - **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and hunts for cross-task seams and edge cases.
 
+For stronger independence, you can run the adversarial reviewer on a different model family than the builder (for example, Claude builds and Gemini or Codex reviews). Because the reviewer only needs repo access and `gh`, you can configure an optional external CLI command or run `skills/chaski/references/reviewer-prompt.md` from a second tool on the open epic PR.
+
 **The test:** Did the session that built the epic also approve merging it to `main`?
 
 ### 6. Close on Evidence
