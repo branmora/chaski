@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-label="chaski workflow: approve spec, builder works sub-issues on epic branch with targeted tests, fresh adversarial review and CI gate on epic PR, merge to main">
+  <title>chaski workflow</title>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2A2420"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2E6F40"/>
+    </marker>
+    <marker id="arrow-terra" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C8553D"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8.5 5 L 1 8 z" fill="#6B6057"/>
+    </marker>
+  </defs>
+
+  <!-- Undyed-cotton background (reads cleanly on light and dark themes) -->
+  <rect width="760" height="284" rx="18" fill="#F3EDE3"/>
+
+  <!-- Phase labels -->
+  <text x="94" y="30" text-anchor="middle" class="sans" font-size="11" font-weight="700" letter-spacing="1.4" fill="#6B6057">HUMAN</text>
+  <text x="472" y="30" text-anchor="middle" class="sans" font-size="11" font-weight="700" letter-spacing="1.4" fill="#6B6057">AUTONOMOUS RUN</text>
+  <line x1="184" y1="20" x2="184" y2="264" stroke="#CFC5B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- 1. Spec -->
+  <g>
+    <rect x="24" y="56" width="138" height="148" rx="13" fill="#FBF8F3" stroke="#2A2420" stroke-width="1.8"/>
+    <text x="93" y="88" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#2A2420">1. Spec</text>
+
+    <rect x="40" y="106" width="106" height="28" rx="7" fill="#F3EDE3" stroke="#D5CBBF" stroke-width="1"/>
+    <text x="93" y="124" text-anchor="middle" class="mono" font-size="12" fill="#2A2420">specs/*.md</text>
+
+    <rect x="42" y="152" width="102" height="30" rx="15" fill="#2A2420"/>
+    <text x="93" y="171" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#FBF8F3">Approved</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="162" y1="130" x2="202" y2="130" stroke="#2A2420" stroke-width="2" marker-end="url(#arrow-ink)"/>
+
+  <!-- 2. Builder -->
+  <g>
+    <rect x="206" y="46" width="214" height="168" rx="13" fill="#FBF8F3" stroke="#2A2420" stroke-width="1.8"/>
+    <text x="313" y="76" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#2A2420">2. Builder</text>
+
+    <!-- Inner graph box -->
+    <rect x="222" y="90" width="182" height="108" rx="9" fill="#F3EDE3" stroke="#D5CBBF" stroke-width="1"/>
+
+    <!-- Sub-issue chain: #2 -> #3 #4 -> #5 -->
+    <rect x="232" y="104" width="32" height="24" rx="6" fill="#2A2420"/>
+    <text x="248" y="120" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#FBF8F3">#2</text>
+
+    <line x1="264" y1="116" x2="280" y2="116" stroke="#6B6057" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+    <rect x="284" y="104" width="30" height="24" rx="6" fill="#C8553D"/>
+    <text x="299" y="120" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#FBF8F3">#3</text>
+
+    <rect x="318" y="104" width="30" height="24" rx="6" fill="#C8553D"/>
+    <text x="333" y="120" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#FBF8F3">#4</text>
+
+    <line x1="348" y1="116" x2="360" y2="116" stroke="#6B6057" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+    <rect x="364" y="104" width="30" height="24" rx="6" fill="#FBF8F3" stroke="#B9AE9F" stroke-width="1.3"/>
+    <text x="379" y="120" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#6B6057">#5</text>
+
+    <text x="313" y="156" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#2A2420">task/&lt;t&gt; → epic/&lt;e&gt;</text>
+    <text x="313" y="179" text-anchor="middle" class="sans" font-size="12" fill="#6B6057">Targeted tests · PRs</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="420" y1="130" x2="458" y2="130" stroke="#2A2420" stroke-width="2" marker-end="url(#arrow-ink)"/>
+  <text x="439" y="118" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#6B6057">1 PR</text>
+
+  <!-- 3. Adversarial Review -->
+  <g>
+    <rect x="462" y="46" width="154" height="168" rx="13" fill="#F9EBE7" stroke="#C8553D" stroke-width="2"/>
+    <text x="539" y="76" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#C8553D">3. Review</text>
+    <text x="539" y="96" text-anchor="middle" class="sans" font-size="12" fill="#6B6057">Fresh · blind</text>
+
+    <rect x="478" y="110" width="122" height="36" rx="8" fill="#FBF8F3" stroke="#E4C1B7" stroke-width="1.3"/>
+    <text x="539" y="133" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#2A2420">Full CI gate</text>
+
+    <rect x="478" y="156" width="122" height="42" rx="8" fill="#FBF8F3" stroke="#E4C1B7" stroke-width="1.3"/>
+    <text x="539" y="175" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#2A2420">Diff &amp; tests</text>
+    <text x="539" y="191" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#C8553D">Cross-model opt.</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 (pass) -->
+  <line x1="616" y1="130" x2="650" y2="130" stroke="#2E6F40" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="633" y="118" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#2E6F40">pass</text>
+
+  <!-- 4. main -->
+  <g>
+    <rect x="654" y="82" width="84" height="96" rx="13" fill="#EAF3EC" stroke="#2E6F40" stroke-width="2"/>
+    <text x="696" y="118" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#2E6F40">main</text>
+    <line x1="670" y1="132" x2="722" y2="132" stroke="#BBD8C2" stroke-width="1.2"/>
+    <text x="696" y="156" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#2A2420">Closes #e</text>
+  </g>
+
+  <!-- Fail feedback loop -->
+  <path d="M 539 214 L 539 246 Q 539 256 529 256 L 323 256 Q 313 256 313 246 L 313 219" fill="none" stroke="#C8553D" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-terra)"/>
+  <rect x="348" y="242" width="156" height="26" rx="13" fill="#F3EDE3"/>
+  <text x="426" y="259" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#C8553D">fail → fix sub-issue</text>
+</svg>
