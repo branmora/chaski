@@ -7,6 +7,10 @@
 
 A lightweight convention for spec-driven development on GitHub's native issue features. Work runs in two phases. In **brainstorming**, a person and the agent write one short spec per epic and the person approves the set. In the **autonomous run**, the main session builds through GitHub's issue graph on an epic branch, and a fresh adversarial reviewer verifies the whole epic before it merges to `main`.
 
+<p align="center">
+  <img src="assets/loop.svg" alt="chaski two-phase workflow: spec approval, builder inner loop on epic branches, and epic-level adversarial review before merging to main" width="100%" />
+</p>
+
 ## The Problem
 
 Spec-driven development tools keep growing a project-management layer of their own. Specs, task lists, status, and dependencies all land in files: a `specs/` tree, a state JSON, steering documents. That layer made sense when GitHub issues were flat and could not express hierarchy or dependencies.
@@ -171,6 +175,12 @@ A lighter convention earns its place three ways:
 Heavier frameworks add phases, orchestrators, and custom harnesses that pay off at large scale. For a solo developer or a small team, a one-page spec, GitHub's issue graph, and an epic-level adversarial review cover the same ground with far less to carry.
 
 ## Install
+
+First, make sure your GitHub CLI is **2.94.0 or later** (the release that added `--parent` and `--blocked-by`):
+
+```bash
+gh --version  # upgrade with: brew upgrade gh  /  winget upgrade GitHub.cli
+```
 
 ### As a Skill (Claude Code, Codex, Cursor, and other Agent Skills tools)
 
