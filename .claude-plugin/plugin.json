@@ -1,0 +1,19 @@
+{
+  "name": "chaski",
+  "version": "1.0.0",
+  "description": "Lightweight spec-driven development on GitHub's native issues — one warm builder session on an epic branch, one fresh adversarial review before merging to main.",
+  "author": {
+    "name": "bran",
+    "url": "https://github.com/branmora"
+  },
+  "repository": "https://github.com/branmora/chaski",
+  "homepage": "https://github.com/branmora/chaski",
+  "license": "MIT",
+  "keywords": [
+    "spec-driven-development",
+    "github-issues",
+    "sub-issues",
+    "adversarial-review",
+    "workflow"
+  ]
+}

@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" alt="" width="96" height="96" />
   <h1>chaski</h1>
   <p><strong>Ship fast with coding agents, on GitHub's own issues.</strong></p>
-  <p>A lightweight convention for solo developers and small teams.<br/>One file to copy · One approval · Free-tier GitHub · No tracker, nothing new to install</p>
+  <p>A lightweight convention for solo developers and small teams.<br/>One skill to install (or one file to copy) · One approval · Free-tier GitHub · No tracker, nothing new to install</p>
 </div>
 
 A lightweight convention for spec-driven development on GitHub's native issue features. Work runs in two phases. In **brainstorming**, a person and the agent write one short spec per epic and the person approves the set. In the **autonomous run**, the main session builds through GitHub's issue graph on an epic branch, and a fresh adversarial reviewer verifies the whole epic before it merges to `main`.
@@ -170,7 +170,19 @@ Heavier frameworks add phases, orchestrators, and custom harnesses that pay off 
 
 ## Install
 
-Copy the agent instructions into a project:
+### As a Skill (Claude Code, Codex, Cursor, and other Agent Skills tools)
+
+Install once and invoke `/chaski` in any GitHub repository — zero always-on context cost when you aren't running an epic:
+
+```bash
+npx skills add branmora/chaski
+```
+
+Or install manually by copying [`skills/chaski/`](skills/chaski/) into `~/.claude/skills/chaski/` (global) or `.claude/skills/chaski/` (per-project). The skill auto-discovers your project's test commands and spawns the fresh adversarial reviewer using [`skills/chaski/references/reviewer-prompt.md`](skills/chaski/references/reviewer-prompt.md).
+
+### As a single `AGENTS.md` file
+
+If you prefer a per-repo instructions file without skills:
 
 ```bash
 curl -o AGENTS.md https://raw.githubusercontent.com/branmora/chaski/main/AGENTS.md
