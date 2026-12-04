@@ -3,7 +3,7 @@ name: chaski
 description: Lightweight spec-driven development on GitHub's native issues. Use when brainstorming feature specs, breaking an approved spec into GitHub sub-issues with blocking edges, building an epic on an epic/<e> branch with per-task PRs, or running an independent adversarial review on an epic PR before merging to main.
 ---
 
-# chaski — Spec-Driven Development on GitHub
+# chaski: Spec-Driven Development on GitHub
 
 Run each epic from a one-page spec. A person approves the specs up front; you build through GitHub's issue graph on an `epic/<e>` branch, and a fresh adversarial reviewer verifies the epic PR before it merges to the default branch.
 
@@ -26,12 +26,12 @@ When invoked, do two quick checks before acting:
 
 ## The Six Principles
 
-1. **Spec First** — Describe outcomes, never the how. One page (`Why`, `What`, `Acceptance criteria`, `Non-goals`) in `specs/<number>-<name>.md`. *Test: Could two engineers build from this spec and both satisfy it?*
-2. **Graph Over Files** — GitHub holds the plan and state (`epic` parent, `--parent` sub-issues, `--blocked-by` edges). Never duplicate status in files or edit specs to track progress. *Test: Can state be answered from issues alone?*
-3. **Fence With Non-Goals** — Every non-goal stops a sub-issue from forming and bounds build and review. Deferred scope goes in future specs. *Test: Does each non-goal prevent a plausible mistake?*
-4. **Derive, Then Work the Ready Set** — Derive sub-issues only when an epic is unblocked, so the breakdown sees the code its blockers left. Start only unblocked issues; keep task plans in session, not files. *Test: Did the model derive tasks from a person-approved spec?*
-5. **Separate Building From Judging** — Whoever builds an epic never approves it. You are the **Builder**; a fresh subagent is the **Adversarial Reviewer**, seeing only the spec, epic PR diff, and repo—never your conversation or reasoning. *Test: Did the session that built the epic also approve merging it?*
-6. **Close on Evidence** — Tasks close only immediately after their PR squash-merges into `epic/<e>`. Epics close only when `epic/<e> → main` (`Closes #<e>`) merges with a passing `gate` and a `Verdict: pass` on the latest head. *Test: Does every closed task link to a merged PR and every closed epic to an independent `Verdict: pass`?*
+1. **Spec First:** Describe outcomes, never the how. One page (`Why`, `What`, `Acceptance criteria`, `Non-goals`) in `specs/<number>-<name>.md`. *Test: Could two engineers build from this spec and both satisfy it?*
+2. **Graph Over Files:** GitHub holds the plan and state (`epic` parent, `--parent` sub-issues, `--blocked-by` edges). Never duplicate status in files or edit specs to track progress. *Test: Can state be answered from issues alone?*
+3. **Fence With Non-Goals:** Every non-goal stops a sub-issue from forming and bounds build and review. Deferred scope goes in future specs. *Test: Does each non-goal prevent a plausible mistake?*
+4. **Derive, Then Work the Ready Set:** Derive sub-issues only when an epic is unblocked, so the breakdown sees the code its blockers left. Start only unblocked issues; keep task plans in session, not files. *Test: Did the model derive tasks from a person-approved spec?*
+5. **Separate Building From Judging:** Whoever builds an epic never approves it. You are the **Builder**; a fresh subagent is the **Adversarial Reviewer**, seeing only the spec, epic PR diff, and repo (never your conversation or reasoning). *Test: Did the session that built the epic also approve merging it?*
+6. **Close on Evidence:** Tasks close only immediately after their PR squash-merges into `epic/<e>`. Epics close only when `epic/<e> → main` (`Closes #<e>`) merges with a passing `gate` and a `Verdict: pass` on the latest head. *Test: Does every closed task link to a merged PR and every closed epic to an independent `Verdict: pass`?*
 
 ## The Loop
 
@@ -86,7 +86,7 @@ done
 For each ready task `#<t>`, sequentially in your warm session:
 1. `git switch -c task/<t> epic/<e>`
 2. Implement `#<t>` and add acceptance tests for its criteria (avoid redundant mock-heavy tests). Record non-obvious choices in `DECISIONS/<number>-<name>.md` inside the PR.
-3. Run `<targeted test command>` — fast checks for what changed, not the full suite.
+3. Run `<targeted test command>` (fast checks for what changed, not the full suite).
 4. Push, open a PR into `epic/<e>`, squash-merge it, and close `#<t>` with the PR URL (GitHub only auto-closes via `Closes` on the default branch):
    ```bash
    url=$(gh pr create --base epic/<e> --head task/<t> --title "<task>" --body "Part of #<e> · Task #<t>")
@@ -124,6 +124,6 @@ Post one line in chat when an epic closes or an issue is parked. When nothing re
 
 ## Guardrails
 
-- **Everything through a PR** — never push to `main` directly.
-- **No widening** — never add secrets, raise CI permissions, or edit branch protection.
-- **Stay inside the repo** — never deploy, publish, or mutate external systems. Branches, PRs, labels, comments, merges on evidence, and closing epics are authorized.
+- **Everything through a PR:** never push to `main` directly.
+- **No widening:** never add secrets, raise CI permissions, or edit branch protection.
+- **Stay inside the repo:** never deploy, publish, or mutate external systems. Branches, PRs, labels, comments, merges on evidence, and closing epics are authorized.

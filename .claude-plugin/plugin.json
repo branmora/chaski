@@ -1,7 +1,7 @@
 {
   "name": "chaski",
   "version": "1.0.0",
-  "description": "Lightweight spec-driven development on GitHub's native issues — one warm builder session on an epic branch, one fresh adversarial review before merging to main.",
+  "description": "Lightweight spec-driven development on GitHub's native issues: one warm builder session on an epic branch, and one fresh adversarial review before merging to main.",
   "author": {
     "name": "bran",
     "url": "https://github.com/branmora"

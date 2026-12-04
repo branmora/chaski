@@ -16,11 +16,11 @@ Four problems follow:
 - **A second source of truth.** Status lives in files and also in the issue tracker, and the two drift.
 - **No home for dependencies.** "This epic needs that one first" has nowhere native to live, so order survives in someone's memory.
 - **State that dies on reset.** A plan held in chat or scratch files vanishes on context reset, and the agent rebuilds it differently.
-- **Agents grading their own work — or drowning in ceremony.** Either the session that wrote the code declares it done with weak tests, or a heavy multi-agent harness adds per-task reviews and full test runs that turn a 20-minute epic into an hour of waiting.
+- **Agents grading their own work, or drowning in ceremony.** Either the session that wrote the code declares it done with weak tests, or a heavy multi-agent harness adds per-task reviews and full test runs that turn a 20-minute epic into an hour of waiting.
 
 ## The Solution
 
-GitHub issues now express hierarchy and dependencies directly, all scriptable through `gh`: sub-issues, blocking relationships, and issue types. Branches, pull requests, and CI checks already exist too. Keep the fast inner loop in one warm session on an `epic/<e>` branch, and put the heavy verification — the full test `gate` and a fresh **Adversarial Reviewer** — once at the `epic/<e> → main` PR. Six principles put it to work.
+GitHub issues now express hierarchy and dependencies directly, all scriptable through `gh`: sub-issues, blocking relationships, and issue types. Branches, pull requests, and CI checks already exist too. Keep the fast inner loop in one warm session on an `epic/<e>` branch, and run the heavy verification (the full test `gate` and a fresh **Adversarial Reviewer**) once at the `epic/<e> → main` PR. Six principles put it to work.
 
 | Principle | Addresses |
 | --- | --- |
@@ -81,7 +81,7 @@ The builder creates `epic/1` from `main` and works through the ready tasks seque
 
 1. Branch `task/2` from `epic/1`, implement `#2` with acceptance tests, run fast targeted tests, open a PR into `epic/1`, squash-merge it, and close `#2` linking the PR.
 2. `#3` and `#4` unlock; build and merge each into `epic/1`, then `#5`. None of these task PRs trigger the slow full test suite or wait on a cold reviewer.
-3. Once all sub-issues are closed, open one PR: `epic/1 → main` (`Closes #1`). CI runs the full `gate` once while a fresh **Adversarial Reviewer** — blind to the builder's session — audits the epic diff and its tests against the spec.
+3. Once all sub-issues are closed, open one PR: `epic/1 → main` (`Closes #1`). CI runs the full `gate` once while a fresh **Adversarial Reviewer**, blind to the builder's session, audits the epic diff and its tests against the spec.
 4. If the reviewer finds a gap or a weak test (`Verdict: fail`), findings become new sub-issues fixed via task PRs into `epic/1`, followed by a fresh review. On `Verdict: pass` and a green `gate`, `epic/1` merges to `main` and `#1` closes automatically.
 
 `main` never sees unreviewed or half-built code, and every epic pays the full gate and review cost only once.
@@ -94,7 +94,7 @@ The builder creates `epic/1` from `main` and works through the ready tasks seque
 
 A spec records why an epic exists and what done looks like, and stays out of the method. A spec that records the outcome survives many implementations; one stuffed with steps rots on the first change of plan.
 
-- Keep it to a page — `Why`, `What`, `Acceptance criteria`, `Non-goals`
+- Keep it to a page: `Why`, `What`, `Acceptance criteria`, `Non-goals`
 - Write criteria as observable outcomes
 - Leave the method to the builder
 - Commit it to the repo so it travels with the code
@@ -107,10 +107,10 @@ A spec records why an epic exists and what done looks like, and stays out of the
 
 The breakdown lives as sub-issues under the epic. The order lives as blocking edges. Progress lives in open and closed. Nothing duplicates it in a file, so nothing drifts, and a context reset loses no plan because the plan was never in the context.
 
-- Epic — a parent issue, marked with an `epic` label or an `Epic` issue type
-- Tasks — sub-issues of the epic
-- Order — blocking edges, between tasks and between epics alike
-- Progress — read straight from the issues; the spec is never edited to record it
+- **Epic:** a parent issue, marked with an `epic` label or an `Epic` issue type
+- **Tasks:** sub-issues of the epic
+- **Order:** blocking edges, between tasks and between epics alike
+- **Progress:** read straight from the issues; the spec is never edited to record it
 
 **The test:** Can the state of the work be answered from the issues alone?
 
@@ -145,8 +145,8 @@ Hand-writing every substep wastes effort and over-specifies the how. The person'
 
 Per-task orchestration and per-task reviews add cold-start latency and mostly inspect tiny slices in isolation. Real bugs live across tasks and in weak tests. Two roles keep speed high and judgment independent:
 
-- **Builder** (main session) — derives sub-issues, works ready tasks on `task/<t>` branches off `epic/<e>`, writes acceptance tests, runs fast targeted tests, and merges task PRs into `epic/<e>`.
-- **Adversarial Reviewer** (fresh session, once per epic PR) — sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and hunts for cross-task seams and edge cases.
+- **Builder** (main session): derives sub-issues, works ready tasks on `task/<t>` branches off `epic/<e>`, writes acceptance tests, runs fast targeted tests, and merges task PRs into `epic/<e>`.
+- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and hunts for cross-task seams and edge cases.
 
 **The test:** Did the session that built the epic also approve merging it to `main`?
 
@@ -163,7 +163,7 @@ Each task PR merges into `epic/<e>` after targeted tests pass, and the task clos
 A lighter convention earns its place three ways:
 
 - **No second tracker.** No state files to sync, no drift, and full recovery after any context reset because GitHub holds the graph.
-- **Fast inner loop.** One warm builder session cruises through an epic's tasks with targeted tests — no orchestrator overhead, no per-task cold starts, and no 5-minute full-suite waits between tasks.
+- **Fast inner loop.** One warm builder session cruises through an epic's tasks with targeted tests, with no orchestrator overhead, no per-task cold starts, and no 5-minute full-suite waits between tasks.
 - **High-leverage review.** Spending one fresh adversarial review on the whole `epic/<e> → main` PR catches cross-task bugs and weak tests better than five tiny task reviews, at a fraction of the time and token cost.
 
 Heavier frameworks add phases, orchestrators, and custom harnesses that pay off at large scale. For a solo developer or a small team, a one-page spec, GitHub's issue graph, and an epic-level adversarial review cover the same ground with far less to carry.
@@ -172,7 +172,7 @@ Heavier frameworks add phases, orchestrators, and custom harnesses that pay off 
 
 ### As a Skill (Claude Code, Codex, Cursor, and other Agent Skills tools)
 
-Install once and invoke `/chaski` in any GitHub repository — zero always-on context cost when you aren't running an epic:
+Install once and invoke `/chaski` in any GitHub repository, with zero always-on context cost when you aren't running an epic:
 
 ```bash
 npx skills add branmora/chaski
@@ -198,8 +198,8 @@ Fill in the `Project Config` lines at the top of `AGENTS.md` (default branch, fu
 
 ## Requirements
 
-- **GitHub Free** is enough — sub-issues, blocking relationships, PRs, and 2,000 free private Actions minutes/month (unlimited on public repos) are all included.
-- **`gh` 2.94.0 or later** — the release that added `--parent` and `--blocked-by`.
+- **GitHub Free** is enough: sub-issues, blocking relationships, PRs, and 2,000 free private Actions minutes/month (unlimited on public repos) are all included.
+- **`gh` 2.94.0 or later**, the release that added `--parent` and `--blocked-by`.
 - **A CI `gate` workflow** (optional) that runs the full test suite only when an epic PR targets `main` (and on pushes to `main`), so task PRs into `epic/<e>` never burn CI minutes or stall the builder:
 
 ```yaml

@@ -1,4 +1,4 @@
-# chaski — spec-driven development on GitHub
+# chaski: spec-driven development on GitHub
 
 Run each epic from a short spec. A person approves the specs up front; the builder works through GitHub's issue graph on an epic branch, and a fresh adversarial reviewer verifies the epic before it lands on `main`.
 
@@ -54,8 +54,8 @@ Derive an epic's sub-issues only when the epic is unblocked, so the breakdown se
 
 Two roles, defined by information boundaries rather than personas:
 
-- **Builder** (main session) — derives sub-issues, works ready tasks sequentially on `task/<t>` branches off `epic/<e>`, writes acceptance tests for each task's criteria, runs targeted tests, merges task PRs into `epic/<e>`, and opens the epic PR into `main`.
-- **Adversarial Reviewer** (fresh session, once per epic PR) — sees only the spec, the epic PR diff, and the repo; never the builder's conversation or reasoning. Audits tests against the spec's criteria, enforces non-goals, hunts for cross-task bugs and edge cases, and posts a verdict on the epic PR.
+- **Builder** (main session): derives sub-issues, works ready tasks sequentially on `task/<t>` branches off `epic/<e>`, writes acceptance tests for each task's criteria, runs targeted tests, merges task PRs into `epic/<e>`, and opens the epic PR into `main`.
+- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the epic PR diff, and the repo; never the builder's conversation or reasoning. Audits tests against the spec's criteria, enforces non-goals, hunts for cross-task bugs and edge cases, and posts a verdict on the epic PR.
 
 **The test:** Did the session that built the epic also approve merging it to `main`?
 
@@ -69,22 +69,22 @@ Each task closes only immediately after its PR squash-merges into `epic/<e>`. Ea
 
 ## The Loop
 
-1. **Brainstorm** — Ask freely while writing specs (`specs/<number>-<name>.md`). The person marks ready specs `Status: Approved` (`Status: Draft` is never run) and commits them to `main`.
-2. **Create epics** — Create an epic issue per approved spec, with `--blocked-by` edges between epics.
-3. **Derive** — When an epic is ready (open, unblocked, no sub-issues), create `epic/<e>` from `origin/main` and materialize its atomic sub-issues with `--parent` and `--blocked-by`, respecting non-goals.
-4. **Build** — Loop over ready sub-issues in the main session:
+1. **Brainstorm:** Ask freely while writing specs (`specs/<number>-<name>.md`). The person marks ready specs `Status: Approved` (`Status: Draft` is never run) and commits them to `main`.
+2. **Create epics:** Create an epic issue per approved spec, with `--blocked-by` edges between epics.
+3. **Derive:** When an epic is ready (open, unblocked, no sub-issues), create `epic/<e>` from `origin/main` and materialize its atomic sub-issues with `--parent` and `--blocked-by`, respecting non-goals.
+4. **Build:** Loop over ready sub-issues in the main session:
    - Branch `task/<t>` from `epic/<e>`.
    - Implement `#<t>` and add acceptance tests for its criteria (avoid redundant mock-heavy tests).
-   - Run `<targeted test command>` — fast checks for what you changed, not the full suite.
+   - Run `<targeted test command>` (fast checks for what you changed, not the full suite).
    - Open a PR `task/<t> → epic/<e>`, squash-merge it, and close `#<t>` with the PR link.
    - Record non-obvious choices in `DECISIONS/<number>-<name>.md` inside the relevant task PR.
-5. **Adversarial review & gate** — When all sub-issues of `#<e>` are closed, sync `epic/<e>` with `origin/main`, push, and open one PR: `epic/<e> → main` (`Closes #<e>`).
+5. **Adversarial review & gate:** When all sub-issues of `#<e>` are closed, sync `epic/<e>` with `origin/main`, push, and open one PR: `epic/<e> → main` (`Closes #<e>`).
    - CI runs the full `gate` (`<test command>`) on PRs targeting `main`. (If the project has no CI, the reviewer runs `<test command>` locally on `epic/<e>`.)
    - Spawn a fresh **Adversarial Reviewer** with only the spec, the epic PR diff, and repo access. It must:
      - Verify every acceptance criterion has a real, non-trivial test (not mocked away or hardcoded).
      - Check every non-goal and hunt for cross-task seams, regressions, and edge cases.
      - Post `Verdict: pass` or `Verdict: fail — <reasons>` on the epic PR.
-6. **Merge or fix** — On `Verdict: pass` (on the latest head) and passing `gate`, merge `epic/<e> → main`; `Closes #<e>` closes the epic. Start a fresh session or compact before the next epic. On `Verdict: fail`, create sub-issues under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs, and run a fresh reviewer again.
+6. **Merge or fix:** On `Verdict: pass` (on the latest head) and passing `gate`, merge `epic/<e> → main`; `Closes #<e>` closes the epic. Start a fresh session or compact before the next epic. On `Verdict: fail`, create sub-issues under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs, and run a fresh reviewer again.
 
 ## Names
 
@@ -165,6 +165,6 @@ Post one line in chat when an epic closes or an issue is parked. When nothing re
 
 ## Guardrails
 
-- **Everything through a PR** — never push to `main` directly.
-- **No widening** — never add secrets, raise CI permissions, or edit branch protection.
-- **Stay inside the repo** — never deploy, publish, or mutate external systems. Branches, PRs, labels, comments, merges on evidence, and closing epics are authorized.
+- **Everything through a PR:** never push to `main` directly.
+- **No widening:** never add secrets, raise CI permissions, or edit branch protection.
+- **Stay inside the repo:** never deploy, publish, or mutate external systems. Branches, PRs, labels, comments, merges on evidence, and closing epics are authorized.
