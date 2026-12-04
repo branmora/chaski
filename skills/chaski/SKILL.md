@@ -16,6 +16,7 @@ When invoked, do two quick checks before acting:
    - Full test command (`<test command>`, for the epic `gate`)
    - Fast targeted test command (`<targeted test command>`, for per-task runs)
    - Acceptance test directory (default `tests/acceptance/`)
+   - Reviewer (optional): fresh subagent by default, or a configured external CLI command for cross-model review
    Ask only if none of these can be inferred.
 2. **Read current state** from `specs/` and open `epic` issues (`gh issue list --label epic --state open`), then resume at the right step below:
    - Planning new work / no approved specs yet → **1. Brainstorm**
@@ -101,7 +102,9 @@ When all sub-issues of `#<e>` are closed:
    gh pr create --base main --head epic/<e> --title "Epic <number>: <name>" --body "Closes #<e>"
    ```
 2. CI runs the full `gate` (`<test command>`) on PRs targeting `main`. (If the project has no CI, the reviewer runs `<test command>` locally on `epic/<e>`.)
-3. Read `references/reviewer-prompt.md` and spawn a **fresh subagent** (new context, no inherited conversation) to act as the **Adversarial Reviewer**.
+3. Read `references/reviewer-prompt.md` and run the **Adversarial Reviewer** in a fresh context (no inherited conversation):
+   - If the project configures an external reviewer CLI (for cross-model review, e.g. another model family via `gemini`, `codex`, or `claude`), run that command with the filled prompt.
+   - Otherwise, spawn a fresh subagent in the current runtime.
    - **Strict boundary:** Pass ONLY the prompt from `references/reviewer-prompt.md`, the spec path, the epic PR number, the full test command (if no CI), and repo access. Never pass your implementation summary, assumptions, or reasoning.
 
 ### 6. Merge or fix
