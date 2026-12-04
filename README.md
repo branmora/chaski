@@ -2,28 +2,25 @@
   <img src="assets/logo.svg" alt="" width="96" height="96" />
   <h1>chaski</h1>
   <p><strong>Ship fast with coding agents, on GitHub's own issues.</strong></p>
-  <p>A lightweight convention for solo developers and small teams.<br/>One file to copy · One approval · No tracker, no database, nothing new to install</p>
+  <p>A lightweight convention for solo developers and small teams.<br/>One file to copy · One approval · Free-tier GitHub · No tracker, nothing new to install</p>
 </div>
 
-A single convention for running spec-driven development on GitHub's native issue features. Work runs in two phases. In **brainstorming**, a person and the orchestrator write one short spec per epic, and the person approves the set. In the **autonomous run**, the orchestrator does the rest: the issue graph carries the breakdown, the order, and the state, separate roles build and check the work, and every merge rests on evidence.
+A lightweight convention for spec-driven development on GitHub's native issue features. Work runs in two phases. In **brainstorming**, a person and the agent write one short spec per epic and the person approves the set. In the **autonomous run**, the main session builds through GitHub's issue graph on an epic branch, and a fresh adversarial reviewer verifies the whole epic before it merges to `main`.
 
 ## The Problem
 
 Spec-driven development tools keep growing a project-management layer of their own. Specs, task lists, status, and dependencies all land in files: a `specs/` tree, a state JSON, steering documents. That layer made sense when GitHub issues were flat and could not express hierarchy or dependencies.
 
-Three problems follow from carrying it:
+Four problems follow:
 
-- **A second source of truth.** Status lives in files and also in the issue tracker, and the two drift. The code says one thing, the state file another, the open issues a third.
-- **No home for dependencies.** Each spec sits alone in its folder. The everyday statement "this epic needs that one first" has nowhere native to live, so the order survives in a teammate's memory.
-- **State that dies on reset.** A plan held in chat or scratch files vanishes when the context resets, and the agent rebuilds it from scratch, often differently.
-
-A fourth problem appears once agents do most of the work:
-
-- **Agents grading their own work.** The agent that writes the code also writes the tests and reports that everything passes. Its report is the only evidence, and models describe their own work generously.
+- **A second source of truth.** Status lives in files and also in the issue tracker, and the two drift.
+- **No home for dependencies.** "This epic needs that one first" has nowhere native to live, so order survives in someone's memory.
+- **State that dies on reset.** A plan held in chat or scratch files vanishes on context reset, and the agent rebuilds it differently.
+- **Agents grading their own work — or drowning in ceremony.** Either the session that wrote the code declares it done with weak tests, or a heavy multi-agent harness adds per-task reviews and full test runs that turn a 20-minute epic into an hour of waiting.
 
 ## The Solution
 
-GitHub issues now express hierarchy and dependencies directly, all scriptable through `gh`: sub-issues, blocking relationships, and issue types. The project-management layer already exists, in the place the team already looks. Branches, pull requests, labels, and status checks already exist too, and they are enough to keep builders and judges apart. Six principles put it to work.
+GitHub issues now express hierarchy and dependencies directly, all scriptable through `gh`: sub-issues, blocking relationships, and issue types. Branches, pull requests, and CI checks already exist too. Keep the fast inner loop in one warm session on an `epic/<e>` branch, and put the heavy verification — the full test `gate` and a fresh **Adversarial Reviewer** — once at the `epic/<e> → main` PR. Six principles put it to work.
 
 | Principle | Addresses |
 | --- | --- |
@@ -31,7 +28,7 @@ GitHub issues now express hierarchy and dependencies directly, all scriptable th
 | **Graph Over Files** | A second source of truth, state lost on reset |
 | **Fence With Non-Goals** | Scope creep, bloated epics |
 | **Derive, Then Work the Ready Set** | Hand-written task lists, unclear order |
-| **Separate the Roles** | Agents grading their own work |
+| **Separate Building From Judging** | Agents grading their own work, without per-task drag |
 | **Close on Evidence** | A graph that reports claims instead of facts |
 
 ## What It Looks Like
@@ -60,9 +57,9 @@ Email-and-password signup, login, logout, and a session that persists across vis
 - No two-factor auth
 ```
 
-It comes out of a brainstorm with the orchestrator, usually alongside the other specs of the project. Once the questions run out, the person approves the whole set at once by marking each spec `Status: Approved`. That is the last answer the orchestrator waits for, and the autonomous run begins. It breaks the spec into atomic sub-issues, respecting the non-goals, and materializes them to GitHub in one pass. The epic is created first, then each task with its parent, its blocker, and its body set at creation:
+It comes out of a brainstorm, usually alongside the other specs of the project. Once the questions run out, the person marks each ready spec `Status: Approved` and commits them. That is the last answer the agent waits for. It breaks the spec into atomic sub-issues, respecting the non-goals, and materializes them to GitHub in one pass:
 
-```
+```bash
 gh issue create --title "Epic 001: User authentication" --label epic --body-file specs/001-user-authentication.md              # -> #1
 gh issue create --title "User schema and password hashing" --parent 1                --body "Passwords are stored hashed"      # -> #2
 gh issue create --title "Signup endpoint and form"         --parent 1 --blocked-by 2 --body "A visitor creates an account"     # -> #3
@@ -70,7 +67,7 @@ gh issue create --title "Login and session persistence"    --parent 1 --blocked-
 gh issue create --title "Logout"                           --parent 1 --blocked-by 4 --body "A logged-in user can log out"     # -> #5
 ```
 
-GitHub now holds the whole plan. The epic shows its children and their order:
+GitHub now holds the whole plan:
 
 ```
 #1  Epic 001: User authentication          [epic]
@@ -80,11 +77,14 @@ GitHub now holds the whole plan. The epic shows its children and their order:
 └─ #5  Logout                              blocked by #4
 ```
 
-Before any code exists, the orchestrator turns each task's criteria into checks, committed as the first commit on its branch: `task/2` starts with `checks: #2`. They are the contract, and no implementer may change them.
+The builder creates `epic/1` from `main` and works through the ready tasks sequentially in one warm session:
 
-Only `#2` has no open blocker, so it is the single task ready to start. An implementer works it on `task/2` and opens a PR that says `Closes #2`. The orchestrator runs the `gate` on the PR's head, then a reviewer that sees only the spec, the task, and the diff posts its verdict, and when both pass the orchestrator merges the PR and `#2` closes. `#3` and `#4` open up and can run in parallel. Merge `#4`, and `#5` follows. When the last of them closes, the orchestrator closes the epic and moves to the next approved one. The spec stays in the repo as the record of intent. The issue graph runs the work, and every closed issue points to a merged PR, a passing `gate`, and a `Verdict: pass`.
+1. Branch `task/2` from `epic/1`, implement `#2` with acceptance tests, run fast targeted tests, open a PR into `epic/1`, squash-merge it, and close `#2` linking the PR.
+2. `#3` and `#4` unlock; build and merge each into `epic/1`, then `#5`. None of these task PRs trigger the slow full test suite or wait on a cold reviewer.
+3. Once all sub-issues are closed, open one PR: `epic/1 → main` (`Closes #1`). CI runs the full `gate` once while a fresh **Adversarial Reviewer** — blind to the builder's session — audits the epic diff and its tests against the spec.
+4. If the reviewer finds a gap or a weak test (`Verdict: fail`), findings become new sub-issues fixed via task PRs into `epic/1`, followed by a fresh review. On `Verdict: pass` and a green `gate`, `epic/1` merges to `main` and `#1` closes automatically.
 
-That is the whole method. The principles below explain why each move is shaped the way it is.
+`main` never sees unreviewed or half-built code, and every epic pays the full gate and review cost only once.
 
 ## The Six Principles in Detail
 
@@ -92,12 +92,12 @@ That is the whole method. The principles below explain why each move is shaped t
 
 **Describe the outcome. Leave out the how.**
 
-A spec records why an epic exists and what done looks like, and it stays out of the method. Agents reach for implementation detail early and bake decisions into a document meant to outlive them. A spec that records the outcome survives many implementations. A spec stuffed with steps rots on the first change of plan.
+A spec records why an epic exists and what done looks like, and stays out of the method. A spec that records the outcome survives many implementations; one stuffed with steps rots on the first change of plan.
 
-- Keep it to a page — Why, What, Acceptance criteria, Non-goals
-- Write criteria as observable outcomes — each one becomes a check before work starts
-- Leave the method to the implementer — the spec says what, not how
-- Commit it to the repo — it travels with the code and diffs cleanly
+- Keep it to a page — `Why`, `What`, `Acceptance criteria`, `Non-goals`
+- Write criteria as observable outcomes
+- Leave the method to the builder
+- Commit it to the repo so it travels with the code
 
 **The test:** Could two engineers build from this spec and both satisfy it? If yes, it sits at the right altitude.
 
@@ -110,81 +110,75 @@ The breakdown lives as sub-issues under the epic. The order lives as blocking ed
 - Epic — a parent issue, marked with an `epic` label or an `Epic` issue type
 - Tasks — sub-issues of the epic
 - Order — blocking edges, between tasks and between epics alike
-- Progress — read straight from the issues, visible to the whole team; the spec is never edited to record it
+- Progress — read straight from the issues; the spec is never edited to record it
 
-**The test:** Can the state of the work be answered from the issues alone? If a file has to be checked, the graph is not yet carrying it.
+**The test:** Can the state of the work be answered from the issues alone?
 
 ### 3. Fence With Non-Goals
 
 **The non-goals section does real work.**
 
-Every line under Non-goals stops a sub-issue from forming and keeps an agent inside the scope of the epic. In the example, "no password reset yet" is the only reason a reset task did not appear in the breakdown. The reviewer reads the same fence, so it holds through review as well as derivation.
+Every line under Non-goals stops a sub-issue from forming and keeps the builder inside scope. In the example, "no password reset yet" is why a reset task never appeared. The adversarial reviewer reads the same fence, so it holds through review as well as derivation.
 
 - Name what the epic will not do, and where that work lives instead
 - Treat deferred scope as future epics, never as quiet additions to this one
-- Recheck the fence while deriving the sub-issues
+- Recheck the fence while deriving sub-issues
 
 **The test:** Does each non-goal prevent a plausible mistake? A fence around nothing is noise.
 
 ### 4. Derive, Then Work the Ready Set
 
-**A person approves the spec. The orchestrator decomposes it. Work flows in unblocked order.**
+**A person approves the spec. The builder decomposes it. Work flows in unblocked order.**
 
-Hand-writing every substep wastes effort and over-specifies the how. The person's judgment goes into the spec, where it is cheapest. The orchestrator derives atomic sub-issues and their checks from it, materializes them without waiting, and the dependency graph decides what is ready. Each task carries its own throwaway plan, made fresh in the session and never written down. The person can read and steer the graph at any time, but nothing waits on them.
+Hand-writing every substep wastes effort and over-specifies the how. The person's judgment goes into the spec, where it is cheapest. The builder derives atomic sub-issues only when an epic is unblocked, so the breakdown sees the code its blockers left. Per-task plans stay in the session and are never written down.
 
-- Derive an epic when it becomes ready, so its breakdown sees the code its blockers left
-- Materialize in one pass, with parent, blocking edges, and checks set at creation
+- Derive an epic when it becomes ready
+- Materialize sub-issues and blocking edges in one pass
 - Start only issues with no open blockers
-- Record non-obvious choices as numbered files in `DECISIONS/`, such as `DECISIONS/001-use-session-cookies.md`, when a spec shifts mid-flight
+- Record non-obvious choices in `DECISIONS/<number>-<name>.md` inside the relevant task PR
 
-**The test:** Did the model write the substeps from a spec a person approved? If someone hand-wrote the task list, the spec was doing the agent's job.
+**The test:** Did the model derive the tasks from a spec a person approved?
 
-### 5. Separate the Roles
+### 5. Separate Building From Judging
 
-**Whoever builds a change never approves it.**
+**Whoever builds an epic never approves it.**
 
-An agent that writes both the code and its tests can pass by testing what it built instead of what the spec asked for. Three roles keep building and judging apart, each defined by what it sees and what it may change, not by a persona.
+Per-task orchestration and per-task reviews add cold-start latency and mostly inspect tiny slices in isolation. Real bugs live across tasks and in weak tests. Two roles keep speed high and judgment independent:
 
-- Orchestrator — the brain of the run: derives, materializes, writes the checks, dispatches ready work, runs the gate, decides what the spec leaves open, merges on evidence, closes finished epics. Writes no implementation code. Its mechanical half can be plain code.
-- Implementer — one sub-issue, one branch, its own worktree. Cannot change the checks it must pass, and adds no tests the sub-issue does not ask for. Reports only what the checks cannot show: what it skipped and what it is unsure of.
-- Reviewer — sees only the spec, the sub-issue, and the diff, never the implementer's reasoning, so it is not anchored to the choices it judges. Rules on scope and non-goals; correctness is the gate's job.
+- **Builder** (main session) — derives sub-issues, works ready tasks on `task/<t>` branches off `epic/<e>`, writes acceptance tests, runs fast targeted tests, and merges task PRs into `epic/<e>`.
+- **Adversarial Reviewer** (fresh session, once per epic PR) — sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and hunts for cross-task seams and edge cases.
 
-**The test:** Did any role approve work it produced? If yes, the roles have collapsed into one.
+**The test:** Did the session that built the epic also approve merging it to `main`?
 
 ### 6. Close on Evidence
 
-**An issue closes when a merged PR with passing checks closes it. Never by hand.**
+**Issues close on merged code and independent verification. Never by hand.**
 
-A closed issue is the graph saying the work is done, so the claim needs proof that does not rest on an agent's report. The checks are written from the criteria before the code, and whether they pass is an exit code, not an agent's account. `gate` is a commit status: the orchestrator runs the tests on the PR's head and records the result on that commit. The reviewer runs once the gate passes; its verdict is a comment on the PR. The orchestrator merges when the checks are untouched, `gate` passes, and the verdict reads `Verdict: pass`, and `Closes #<n>` closes the issue. The merge is mechanical: the orchestrator never merges on its own judgment and never holds back a PR that passed.
+Each task PR merges into `epic/<e>` after targeted tests pass, and the task closes immediately referencing that merged PR. The epic itself closes only when its `epic/<e> → main` PR (`Closes #<e>`) merges after both the full `gate` passes and a fresh adversarial reviewer posts `Verdict: pass` on the latest head.
 
-- Checks come before code, written by the orchestrator from the approved criteria, one per criterion and no more
-- Checks are fixed during the task; the orchestrator refuses to merge a branch whose implementer commits touched one
-- The gate is an exit code recorded on the commit it tested, never an agent's say-so
-- No manual closes; work that cannot pass stays open, and an epic closes when its last sub-issue does
-
-**The test:** Can every closed issue point to a merged PR, a passing `gate`, and a `Verdict: pass`? If one cannot, the graph is reporting a claim, not a fact.
+**The test:** Does every closed task point to a merged PR, and every closed epic to a passing `gate` and an independent `Verdict: pass`?
 
 ## Why Lite
 
-A lighter convention earns its place three ways. It removes a moving part, since no state file means nothing to sync and nothing to drift. It puts the work where people already look, so status is visible to teammates and other tools with no translation step. And it shrinks what an agent must learn: read the spec for the goal, query the graph for what is ready, write a throwaway plan for each task.
+A lighter convention earns its place three ways:
 
-It is also cheap to run, by construction rather than by instruction. The cost that matters is cost per closed issue, and most of it is an agent learning the repository. Sessions are reused along chains of sequential work and started fresh only where the graph allows parallel work or a role needs independence.
+- **No second tracker.** No state files to sync, no drift, and full recovery after any context reset because GitHub holds the graph.
+- **Fast inner loop.** One warm builder session cruises through an epic's tasks with targeted tests — no orchestrator overhead, no per-task cold starts, and no 5-minute full-suite waits between tasks.
+- **High-leverage review.** Spending one fresh adversarial review on the whole `epic/<e> → main` PR catches cross-task bugs and weak tests better than five tiny task reviews, at a fraction of the time and token cost.
 
-The roles and the gate add no tracker of their own. They use branches, pull requests, labels, and status checks GitHub already has, and they state authority and evidence rather than method, so they hold as models improve.
-
-Heavier frameworks add phases, validators, and harnesses, and those pay off at large scale. For a solo developer or a small team, a spec plus the issue graph covers the same ground with far less to carry.
+Heavier frameworks add phases, orchestrators, and custom harnesses that pay off at large scale. For a solo developer or a small team, a one-page spec, GitHub's issue graph, and an epic-level adversarial review cover the same ground with far less to carry.
 
 ## Install
 
-Copy the shared agent instructions into a project:
+Copy the agent instructions into a project:
 
-```
+```bash
 curl -o AGENTS.md https://raw.githubusercontent.com/branmora/chaski/main/AGENTS.md
 ```
 
-If the project already has an `AGENTS.md`, add the convention there instead of replacing its existing instructions.
+Fill in the `Project Config` lines at the top of `AGENTS.md` (default branch, full test command, targeted test command). If the project already has an `AGENTS.md`, append the convention instead of replacing it.
 
-[Claude Code 2.1.277 and later](https://code.claude.com/docs/en/changelog) can read `AGENTS.md` by default when the project has no `CLAUDE.md` or `CLAUDE.local.md`. If the project has either file, or a Claude Code session [cannot load `AGENTS.md` directly](https://code.claude.com/docs/en/memory#when-agentsmd-support-is-unavailable), add this import to `CLAUDE.md`:
+[Claude Code 2.1.277 and later](https://code.claude.com/docs/en/changelog) reads `AGENTS.md` by default when the project has no `CLAUDE.md` or `CLAUDE.local.md`. If the project has either file, or a Claude Code session [cannot load `AGENTS.md` directly](https://code.claude.com/docs/en/memory#when-agentsmd-support-is-unavailable), add this import to `CLAUDE.md`:
 
 ```
 @AGENTS.md
@@ -192,16 +186,16 @@ If the project already has an `AGENTS.md`, add the convention there instead of r
 
 ## Requirements
 
-`gh` 2.94.0 or later, the release that added `--parent` and `--blocked-by`.
-
-A test command, written in place of `<test command>` in `AGENTS.md`. The orchestrator runs it locally on each PR, in a fresh worktree, so it includes any install step and costs no CI minutes.
-
-A CI check named `gate` that runs the same command on the default branch, as a backstop. If the project already has CI, name its test job `gate`. If it has none, this workflow is enough, with the test command swapped for the project's own:
+- **GitHub Free** is enough — sub-issues, blocking relationships, PRs, and 2,000 free private Actions minutes/month (unlimited on public repos) are all included.
+- **`gh` 2.94.0 or later** — the release that added `--parent` and `--blocked-by`.
+- **A CI `gate` workflow** (optional) that runs the full test suite only when an epic PR targets `main` (and on pushes to `main`), so task PRs into `epic/<e>` never burn CI minutes or stall the builder:
 
 ```yaml
 # .github/workflows/gate.yml
 name: gate
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 jobs:
@@ -212,8 +206,8 @@ jobs:
       - run: npm test
 ```
 
-Issue types need a GitHub organization. Without one, epics use a label, and everything else works the same.
+If a project has no CI, the adversarial reviewer runs `<test command>` locally on `epic/<e>` instead. Issue types need a GitHub organization (available on Free orgs); personal repos use the `epic` label and everything else works the same.
 
 ## The Name
 
-The chaskis were the relay runners of the Inca road network: a message crossed the Andes passed from runner to runner, each carrying it across their own stretch. The roles here carry the work the same way, from orchestrator to implementer to reviewer, and the record travels with it in GitHub's issue graph.
+The chaskis were the relay runners of the Inca road network: a message crossed the Andes passed from runner to runner, each carrying it across their own stretch. Here the work passes cleanly from spec to builder to adversarial reviewer, and the record travels with it in GitHub's issue graph.
