@@ -110,7 +110,7 @@ gh pr create --base main --head epic/1 --title "Epic 001: User authentication" -
 
 Two things happen at once:
 - GitHub Actions runs the full `gate` (`<test command>`) on the epic PR.
-- A fresh **Adversarial Reviewer** (blind to the builder's session) inspects `specs/001-user-authentication.md`, `gh pr diff`, and the repo. It checks every criterion, audits the tests, enforces non-goals, and hunts for cross-task bugs:
+- A fresh **Adversarial Reviewer** (blind to the builder's session) inspects `specs/001-user-authentication.md`, `gh pr diff`, and the repo. It checks every criterion, audits the tests, enforces non-goals, and checks for cross-task bugs that show up in ordinary use:
 
 ```
 Verdict: fail — 2 findings
@@ -119,7 +119,7 @@ Verdict: fail — 2 findings
 2. Weak test (#4): `test_session_persists` only checks that a cookie header is returned; it does not assert an `Expires` or `Max-Age` attribute, so a browser restart would drop the session.
 ```
 
-The builder turns those findings into a sub-issue `#6` under `#1`, fixes both on `task/6 → epic/1` (which automatically updates the open epic PR), closes `#6` on merge, and runs a fresh adversarial reviewer on the new head:
+The builder turns those findings into a sub-issue `#6` under `#1`, fixes both on `task/6 → epic/1` (which automatically updates the open epic PR), closes `#6` on merge, and runs a fresh adversarial reviewer on the new head, which checks those findings and the changes since the last review:
 
 ```
 Verdict: pass
