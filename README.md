@@ -86,7 +86,7 @@ The builder creates `epic/1` from `main` and works through the ready tasks seque
 1. Branch `task/2` from `epic/1`, implement `#2` with acceptance tests, run fast targeted tests, open a PR into `epic/1`, squash-merge it, and close `#2` linking the PR.
 2. `#3` and `#4` unlock; build and merge each into `epic/1`, then `#5`. None of these task PRs trigger the slow full test suite or wait on a cold reviewer.
 3. Once all sub-issues are closed, open one PR: `epic/1 → main` (`Closes #1`). CI runs the full `gate` once while a fresh **Adversarial Reviewer**, blind to the builder's session, audits the epic diff and its tests against the spec.
-4. If the reviewer finds a gap or a weak test (`Verdict: fail`), findings become new sub-issues fixed via task PRs into `epic/1`, followed by a fresh review. On `Verdict: pass` and a green `gate`, `epic/1` merges to `main` and `#1` closes automatically.
+4. If the reviewer finds a gap or a weak test (`Verdict: fail`), findings become new sub-issues fixed via task PRs into `epic/1`, followed by a fresh review of those fixes. On `Verdict: pass` and a green `gate`, `epic/1` merges to `main` and `#1` closes automatically.
 
 `main` never sees unreviewed or half-built code, and every epic pays the full gate and review cost only once.
 
@@ -150,7 +150,7 @@ Hand-writing every substep wastes effort and over-specifies the how. The person'
 Per-task orchestration and per-task reviews add cold-start latency and mostly inspect tiny slices in isolation. Real bugs live across tasks and in weak tests. Two roles keep speed high and judgment independent:
 
 - **Builder** (main session): derives sub-issues, works ready tasks on `task/<t>` branches off `epic/<e>`, writes acceptance tests, runs fast targeted tests, and merges task PRs into `epic/<e>`.
-- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and hunts for cross-task seams and edge cases.
+- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the `epic/<e> → main` diff, and the repo, never the builder's conversation or reasoning. Audits tests against every criterion (catching mocked-out or tautological tests), enforces non-goals, and checks for cross-task bugs that show up in ordinary use. Re-reviews cover the earlier findings and the changes since the last reviewed commit; unusual cases are non-blocking notes.
 
 For stronger independence, you can run the adversarial reviewer on a different model family than the builder (for example, Claude builds and Gemini or Codex reviews). Because the reviewer only needs repo access and `gh`, you can configure an optional external CLI command or run `skills/chaski/references/reviewer-prompt.md` from a second tool on the open epic PR.
 

@@ -56,7 +56,7 @@ Derive an epic's sub-issues only when the epic is unblocked, so the breakdown se
 Two roles, defined by information boundaries rather than personas:
 
 - **Builder** (main session): derives sub-issues, works ready tasks sequentially on `task/<t>` branches off `epic/<e>`, writes acceptance tests for each task's criteria, runs targeted tests, merges task PRs into `epic/<e>`, and opens the epic PR into `main`.
-- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the epic PR diff, and the repo; never the builder's conversation or reasoning. Audits tests against the spec's criteria, enforces non-goals, hunts for cross-task bugs and edge cases, and posts a verdict on the epic PR.
+- **Adversarial Reviewer** (fresh session, once per epic PR): sees only the spec, the epic PR diff, and the repo; never the builder's conversation or reasoning. Audits tests against the spec's criteria, enforces non-goals, checks for cross-task bugs that show up in ordinary use, and posts a verdict on the epic PR.
 
 **The test:** Did the session that built the epic also approve merging it to `main`?
 
@@ -83,9 +83,10 @@ Each task closes only immediately after its PR squash-merges into `epic/<e>`. Ea
    - CI runs the full `gate` (`<test command>`) on PRs targeting `main`. (If the project has no CI, the reviewer runs `<test command>` locally on `epic/<e>`.)
    - Run a fresh **Adversarial Reviewer** (spawn a fresh subagent, or invoke the configured external reviewer CLI for cross-model review) with only the spec, the epic PR diff, and repo access. It must:
      - Verify every acceptance criterion has a real, non-trivial test (not mocked away or hardcoded).
-     - Check every non-goal and hunt for cross-task seams, regressions, and edge cases.
+     - Check every non-goal, cross-task seams, and regressions. Fail only for a missing or weak criterion test, a violated non-goal, a failing `gate`, or a bug that breaks a criterion in ordinary use or causes data loss or a security problem. Anything else is a non-blocking note.
+     - On a re-review, check the earlier findings and the changes since the last reviewed commit, not the whole epic again.
      - Post `Verdict: pass` or `Verdict: fail — <reasons>` on the epic PR.
-6. **Merge or fix:** On `Verdict: pass` (on the latest head) and passing `gate`, merge `epic/<e> → main`; `Closes #<e>` closes the epic. Start a fresh session or compact before the next epic. On `Verdict: fail`, create sub-issues under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs, and run a fresh reviewer again.
+6. **Merge or fix:** On `Verdict: pass` (on the latest head) and passing `gate`, merge `epic/<e> → main`; `Closes #<e>` closes the epic. Start a fresh session or compact before the next epic. On `Verdict: fail`, create sub-issues under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs, and run a fresh reviewer again. Do not create sub-issues for non-blocking notes.
 
 ## Names
 

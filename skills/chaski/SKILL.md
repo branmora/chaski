@@ -113,7 +113,7 @@ When all sub-issues of `#<e>` are closed:
   gh pr checks epic/<e> && gh pr merge epic/<e> --squash --delete-branch
   ```
   `Closes #<e>` closes the epic automatically. Start a fresh session or compact before the next epic.
-- **`Verdict: fail — <reasons>`**: Create sub-issue(s) under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs (which update the open epic PR), and spawn a fresh adversarial reviewer on the new head.
+- **`Verdict: fail — <reasons>`**: Create sub-issue(s) under `#<e>` for each finding, fix them via `task/<t> → epic/<e>` PRs (which update the open epic PR), and spawn a fresh adversarial reviewer on the new head. Do not create sub-issues for non-blocking notes.
 
 ## When to Ask a Person
 
